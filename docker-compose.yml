@@ -1,0 +1,14 @@
+services:
+  demo:
+    build: .
+    command: python -m behavior_platform.demo --events 500
+    volumes:
+      - ./data:/app/data
+
+  api:
+    build: .
+    command: python -m behavior_platform.api --host 0.0.0.0 --port 8080
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/app/data

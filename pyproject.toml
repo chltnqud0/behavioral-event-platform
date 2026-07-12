@@ -1,0 +1,10 @@
+[project]
+name = "behavioral-event-platform"
+version = "0.1.0"
+description = "Local MVP of a production-style behavioral event platform inspired by financial-sector DMP workflows."
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
