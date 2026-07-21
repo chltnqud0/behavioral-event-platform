@@ -11,6 +11,8 @@ PROCESSED_DIR = DATA_DIR / "processed"
 SEGMENTS_DIR = DATA_DIR / "segments"
 DELIVERY_QUEUE_DIR = DATA_DIR / "delivery_queue"
 DELIVERY_RESULTS_DIR = DATA_DIR / "delivery_results"
+AI_PROFILES_DIR = DATA_DIR / "ai_profiles"
+EVALUATION_DIR = DATA_DIR / "evaluation"
 
 
 def ensure_data_dirs() -> None:
@@ -22,6 +24,8 @@ def ensure_data_dirs() -> None:
         SEGMENTS_DIR,
         DELIVERY_QUEUE_DIR,
         DELIVERY_RESULTS_DIR,
+        AI_PROFILES_DIR,
+        EVALUATION_DIR,
     ]:
         path.mkdir(parents=True, exist_ok=True)
 

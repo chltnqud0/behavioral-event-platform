@@ -13,8 +13,10 @@ def load_processed() -> list[dict[str, object]]:
     return list(read_jsonl(PROCESSED_DIR / "events_processed.jsonl"))
 
 
-def calculate_segments(events: list[dict[str, object]]) -> dict[str, list[str]]:
-    now = datetime.now(timezone.utc)
+def calculate_segments(
+    events: list[dict[str, object]], now: datetime | None = None
+) -> dict[str, list[str]]:
+    now = now or datetime.now(timezone.utc)
     seven_days_ago = now - timedelta(days=7)
 
     product_interest = {

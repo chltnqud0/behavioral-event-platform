@@ -6,16 +6,20 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qs, urlparse
 
 from .ingest import raw_path_for
 from .paths import (
     DELIVERY_RESULTS_DIR,
+    AI_PROFILES_DIR,
+    EVALUATION_DIR,
     PROCESSED_DIR,
     REJECTED_DIR,
     SEGMENTS_DIR,
     ensure_data_dirs,
 )
 from .schema import validate_event
+from .profile_builder import find_profile, profile_context
 from .storage import append_jsonl
 
 
@@ -51,6 +55,8 @@ def platform_summary() -> dict[str, Any]:
         "cleansing": read_json_file(PROCESSED_DIR / "cleansing_summary.json"),
         "segments": read_json_file(SEGMENTS_DIR / "segment_summary.json"),
         "delivery": read_json_file(DELIVERY_RESULTS_DIR / "delivery_summary.json"),
+        "ai_profiles": read_json_file(AI_PROFILES_DIR / "profile_summary.json"),
+        "ai_evaluation": read_json_file(EVALUATION_DIR / "ai_context_evaluation.json"),
     }
 
 
@@ -58,11 +64,23 @@ class PlatformHandler(BaseHTTPRequestHandler):
     server_version = "BehaviorPlatformAPI/0.1"
 
     def do_GET(self) -> None:
-        if self.path == "/healthz":
+        request = urlparse(self.path)
+        if request.path == "/healthz":
             self.respond({"status": "ok"})
             return
-        if self.path == "/summary":
+        if request.path == "/summary":
             self.respond(platform_summary())
+            return
+        if request.path == "/ai-context":
+            subject_id = parse_qs(request.query).get("adid", [""])[0]
+            if not subject_id:
+                self.respond({"error": "adid query parameter is required"}, HTTPStatus.BAD_REQUEST)
+                return
+            profile = find_profile(subject_id)
+            if profile is None:
+                self.respond({"error": "profile not found"}, HTTPStatus.NOT_FOUND)
+                return
+            self.respond(profile_context(profile))
             return
         self.respond({"error": "not found"}, HTTPStatus.NOT_FOUND)
 

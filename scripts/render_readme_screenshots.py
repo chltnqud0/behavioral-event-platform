@@ -45,7 +45,7 @@ def draw_terminal(path: Path, title: str, lines: list[str]) -> None:
     y = 94
     mono = font(22)
     for line in lines:
-        color = "#a7f3d0" if line.strip().startswith(("accepted", "processed", "segments", "delivered")) else "#dbeafe"
+        color = "#a7f3d0" if line.strip().startswith(("accepted", "processed", "segments", "profiles", "evidence", "segment_consistency", "delivered")) else "#dbeafe"
         if line.strip().startswith(("rejected", "duplicates_removed")):
             color = "#fde68a"
         draw.text((56, y), line, fill=color, font=mono)
@@ -59,6 +59,8 @@ def draw_pipeline_summary(path: Path) -> None:
     cleansing = load_json(DATA / "processed" / "cleansing_summary.json")
     segments = load_json(DATA / "segments" / "segment_summary.json")
     delivery = load_json(DATA / "delivery_results" / "delivery_summary.json")
+    profiles = load_json(DATA / "ai_profiles" / "profile_summary.json")
+    evaluation = load_json(DATA / "evaluation" / "ai_context_evaluation.json")
 
     lines = [
         "$ python -m behavior_platform.demo --events 250",
@@ -68,6 +70,10 @@ def draw_pipeline_summary(path: Path) -> None:
         f"processed            {cleansing.get('processed', 0)}",
         f"duplicates_removed   {cleansing.get('duplicates_removed', 0)}",
         f"segments_created     {segments.get('segments_created', 0)}",
+        f"profiles_created     {profiles.get('profiles_created', 0)}",
+        f"evidence_coverage    {evaluation.get('evidence_coverage', 0):.1%}",
+        f"segment_consistency  {evaluation.get('segment_consistency', 0):.1%}",
+        f"pii_leakage_count    {evaluation.get('pii_leakage_count', 0)}",
         f"delivery_requests    {segments.get('delivery_requests_created', 0)}",
         f"delivered            {delivery.get('delivered', 0)}",
     ]
@@ -85,6 +91,9 @@ def draw_artifacts(path: Path) -> None:
         "",
         "segment outputs",
         *segment_files,
+        "",
+        "ai_profiles/profiles.jsonl",
+        "evaluation/ai_context_evaluation.json",
         "",
         "delivery_results/delivery_summary.json",
     ]

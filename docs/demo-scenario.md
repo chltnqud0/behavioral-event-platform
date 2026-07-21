@@ -4,7 +4,7 @@ This scenario shows how to verify that the MVP actually ran end to end.
 
 The story is:
 
-> Synthetic behavioral events were generated, invalid records were rejected, valid events were stored in a raw zone, cleansing removed duplicates, audience segments were calculated, and delivery requests were processed asynchronously.
+> Synthetic behavioral events were generated, cleansed, segmented, converted into evidence-backed anonymous profiles, evaluated for AI-context quality, and delivered through an isolated worker flow.
 
 ## 1. Run the Full Pipeline
 
@@ -20,6 +20,8 @@ Expected example output:
   'ingest': {'accepted': 247, 'rejected': 4, 'corrupt': 0},
   'cleanse': {'raw_files': 192, 'processed': 246, 'invalid_after_raw': 0, 'duplicates_removed': 1},
   'segment': {'processed_events': 246, 'segments_created': 3, 'delivery_requests_created': 3},
+  'profile': {'processed_events': 246, 'profiles_created': 77, 'derived_interests_created': 60, 'build_latency_ms': 7.0},
+  'ai_evaluation': {'profiles_evaluated': 77, 'evidence_coverage': 1.0, 'stale_interest_rate': 0.0, 'segment_consistency': 1.0, 'pii_leakage_count': 0},
   'delivery': {'delivered': 3, 'retryable_failure': 0}
 }
 ```
@@ -112,7 +114,35 @@ What this proves:
 
 The platform turns raw behavior into marketing-ready audiences, which is the core DMP use case.
 
-## 6. Confirm Async Delivery
+## 6. Confirm AI-Ready Profiles
+
+```powershell
+Get-Content -Raw data\ai_profiles\profile_summary.json
+Get-Content data\ai_profiles\profiles.jsonl -TotalCount 1
+```
+
+What this proves:
+
+Behavioral events are transformed into anonymous profiles whose inferred interests include confidence, source event IDs, update time, and expiration time.
+
+## 7. Confirm AI Context Quality
+
+```powershell
+Get-Content -Raw data\evaluation\ai_context_evaluation.json
+```
+
+Expected quality signals:
+
+- `evidence_coverage`: `1.0`
+- `stale_interest_rate`: `0.0`
+- `segment_consistency`: `1.0`
+- `pii_leakage_count`: `0`
+
+What this proves:
+
+The project tests the data supplied to AI systems, not only the upstream pipeline. It checks lineage, freshness, consistency, payload size, and privacy boundaries.
+
+## 8. Confirm Async Delivery
 
 ```powershell
 Get-ChildItem data\delivery_queue
@@ -129,17 +159,17 @@ What this proves:
 
 Audience activation is isolated from core data processing, matching the reason to use RabbitMQ or a similar queue in a production design.
 
-## 7. Interview Explanation
+## 9. Interview Explanation
 
 Use this short explanation:
 
-> I built a local MVP of a behavioral event platform based on my DMP experience. It generates synthetic web/app events, validates and stores raw logs, runs a defensive cleansing batch, creates audience segments, and sends delivery requests through an asynchronous worker flow. The demo also includes malformed events and duplicates, so I can show rejection, deduplication, rerun-friendly raw storage, and delivery isolation.
+> I built a local MVP based on my DMP experience and extended it with an AI-ready context layer. The platform converts anonymous behavioral events into marketing segments and traceable derived interests. Each inferred feature includes confidence, evidence, and expiration, while an automated evaluation checks freshness, consistency, and PII leakage before the context is exposed to downstream AI applications.
 
 Use this technical explanation:
 
 > The raw zone is intentionally preserved before cleansing so failed batch logic can be rerun. The cleansing step removes invalid and duplicate records and adds session event ordering. Segment outputs represent marketing audiences such as product interest, high intent without application, and campaign landing users. Delivery requests are written separately to model RabbitMQ-style decoupling from external ad-platform APIs.
 
-## 8. What To Show On Screen
+## 10. What To Show On Screen
 
 Recommended order:
 
@@ -148,9 +178,11 @@ Recommended order:
 3. Open `data\processed\cleansing_summary.json`.
 4. Open `data\segments\high_intent_no_apply.json`.
 5. Open `data\delivery_results\delivery_summary.json`.
-6. Explain how each local file maps to S3, batch processing, segment storage, and RabbitMQ delivery.
+6. Open `data\ai_profiles\profiles.jsonl` and point to evidence and expiration fields.
+7. Open `data\evaluation\ai_context_evaluation.json` and explain the quality gates.
+8. Explain how each local file maps to S3, a profile store, an internal AI Context API, and RabbitMQ delivery.
 
-## 9. Regenerate README Screenshots
+## 11. Regenerate README Screenshots
 
 After running the demo, regenerate README screenshots from the actual output files:
 

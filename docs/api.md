@@ -45,3 +45,23 @@ curl.exe http://localhost:8080/summary
 ```
 
 This returns the latest pipeline summaries from `data/`.
+
+## AI Context
+
+Run the full demo first so the profile store exists, then select an identifier:
+
+```powershell
+Get-Content data\ai_profiles\profiles.jsonl -TotalCount 1
+curl.exe "http://localhost:8080/ai-context?adid=adid-0001"
+```
+
+The endpoint returns only the approved AI context contract:
+
+- anonymous subject identifier
+- recent behavioral aggregates
+- derived interests with evidence and expiration
+- DMP segment memberships
+- profile freshness
+- declared usage purpose
+
+It returns `400` when `adid` is missing and `404` when no profile exists. Raw logs and direct personal identifiers are never included.

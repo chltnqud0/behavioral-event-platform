@@ -7,8 +7,10 @@ from .delivery_worker import process_delivery_requests
 from .generate_events import generate_events
 from .ingest import ingest_file
 from .paths import INPUT_DIR, reset_data_dirs
+from .profile_builder import build_profile_store
 from .segment import segment
 from .storage import write_jsonl
+from .evaluate_ai_context import evaluate_profile_store
 
 
 def run_demo(events: int) -> dict[str, dict[str, int]]:
@@ -19,6 +21,8 @@ def run_demo(events: int) -> dict[str, dict[str, int]]:
         "ingest": ingest_file(input_path),
         "cleanse": cleanse(),
         "segment": segment(),
+        "profile": build_profile_store(),
+        "ai_evaluation": evaluate_profile_store(),
         "delivery": process_delivery_requests(),
     }
 
